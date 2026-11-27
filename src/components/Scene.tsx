@@ -30,7 +30,7 @@ interface WorldProps {
 }
 
 function World({ count, fleeRadius, paused, pointer }: WorldProps) {
-  const { app } = useApplication();
+  const { app, isInitialised } = useApplication();
   // "Fast" state lives in refs: no React re-render on every frame.
   const flock = useRef<Sheep[]>([]);
   const sheepGfx = useRef<(Graphics | null)[]>([]);
@@ -38,8 +38,9 @@ function World({ count, fleeRadius, paused, pointer }: WorldProps) {
   const dog = useRef({ x: 0, y: 0, angle: 0, ready: false });
 
   useEffect(() => {
+    if (!isInitialised) return;
     flock.current = createFlock(count, app.screen);
-  }, [count, app]);
+  }, [count, app, isInitialised]);
 
   useTick((ticker) => {
     if (paused) return;
