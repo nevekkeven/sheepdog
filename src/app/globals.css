@@ -1,0 +1,33 @@
+:root {
+  --meadow: #86a460;
+  --wool: #f3efe4;
+  --earth: #3b2616;
+  --panel: rgba(243, 239, 228, 0.92);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--meadow); color: var(--earth); }
+
+.page { position: relative; height: 100dvh; overflow: hidden; }
+
+.scene { position: absolute; inset: 0; touch-action: none; }
+.scene canvas { display: block; }
+.scene-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; }
+
+.intro { position: absolute; top: 1rem; left: 1.25rem; z-index: 1; pointer-events: none; max-width: 28ch; }
+.intro h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1; letter-spacing: -0.02em; }
+.intro p { margin: 0.5rem 0 0; line-height: 1.4; }
+
+.controls {
+  position: absolute; z-index: 1; left: 1rem; right: 1rem; bottom: 1rem;
+  display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: end;
+  padding: 0.75rem 1rem; border-radius: 0.75rem; background: var(--panel);
+}
+.controls label { display: grid; gap: 0.25rem; font-size: 0.9rem; }
+.controls button {
+  font: inherit; padding: 0.45rem 0.9rem; border-radius: 0.5rem; cursor: pointer;
+  border: 2px solid var(--earth); background: transparent; color: var(--earth);
+}
+.controls button:hover { background: var(--earth); color: var(--wool); }
+:focus-visible { outline: 3px solid var(--earth); outline-offset: 2px; }
