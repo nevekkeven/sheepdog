@@ -2,7 +2,7 @@
 
 export interface Vec2 { x: number; y: number }
 export interface Bounds { width: number; height: number }
-export interface Sheep { x: number; y: number; vx: number; vy: number }
+export interface SheepState { x: number; y: number; vx: number; vy: number }
 export interface FlockParams { fleeRadius: number }
 
 const NEIGHBOR_RADIUS = 90;
@@ -14,7 +14,7 @@ export function createFlock(
   count: number,
   { width, height }: Bounds,
   rand: () => number = Math.random,
-): Sheep[] {
+): SheepState[] {
   return Array.from({ length: count }, () => ({
     x: width * (0.3 + 0.4 * rand()),
     y: height * (0.3 + 0.4 * rand()),
@@ -25,7 +25,7 @@ export function createFlock(
 
 /** Advances the flock by one step. Mutates `flock` in place (no per-frame allocation). */
 export function stepFlock(
-  flock: Sheep[],
+  flock: SheepState[],
   dog: Vec2,
   { fleeRadius }: FlockParams,
   { width, height }: Bounds,

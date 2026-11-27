@@ -3,17 +3,11 @@
 import { Application, extend, useApplication, useTick } from "@pixi/react";
 import { Container, Graphics } from "pixi.js";
 import { useEffect, useRef, type RefObject } from "react";
-import { createFlock, stepFlock, type Sheep, type Vec2 } from "@/lib/boids";
+import { createFlock, stepFlock, type SheepState, type Vec2 } from "@/lib/boids";
+import Sheep from "./Sheep/Sheep";
 
 // Registers Pixi classes for JSX use: <pixiContainer>, <pixiGraphics>…
 extend({ Container, Graphics });
-
-// Placeholder shapes drawn in code. Swap them for sprites whenever you like.
-const drawSheep = (g: Graphics) => {
-  g.clear();
-  g.circle(0, 0, 9).fill(0xf3efe4);
-  g.circle(7, -1, 4).fill(0x3a3732); // head, facing +x
-};
 
 const drawDog = (g: Graphics) => {
   g.clear();
@@ -32,10 +26,14 @@ interface WorldProps {
 function World({ count, fleeRadius, paused, pointer }: WorldProps) {
   const { app, isInitialised } = useApplication();
   // "Fast" state lives in refs: no React re-render on every frame.
-  const flock = useRef<Sheep[]>([]);
+  const flock = useRef<SheepState[]>([]);
   const sheepGfx = useRef<(Graphics | null)[]>([]);
   const dogGfx = useRef<Graphics | null>(null);
   const dog = useRef({ x: 0, y: 0, angle: 0, ready: false });
+
+  const setSheepGraphic = (index: number, graphic: Graphics | null) => {
+    sheepGfx.current[index] = graphic;
+  };
 
   useEffect(() => {
     if (!isInitialised) return;
@@ -74,13 +72,7 @@ function World({ count, fleeRadius, paused, pointer }: WorldProps) {
   return (
     <pixiContainer>
       {Array.from({ length: count }, (_, i) => (
-        <pixiGraphics
-          key={i}
-          draw={drawSheep}
-          ref={(g: Graphics | null) => {
-            sheepGfx.current[i] = g;
-          }}
-        />
+        <Sheep key={i} index={i} onGraphic={setSheepGraphic} />
       ))}
       <pixiGraphics draw={drawDog} ref={dogGfx} />
     </pixiContainer>
