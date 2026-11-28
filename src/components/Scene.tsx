@@ -5,16 +5,12 @@ import { Container, Graphics } from "pixi.js";
 import { useEffect, useRef, type RefObject } from "react";
 import { createFlock, stepFlock, type SheepState, type Vec2 } from "@/lib/boids";
 import Sheep from "./Sheep/Sheep";
+import Dog from "./Sheep/Dog";
 
 // Registers Pixi classes for JSX use: <pixiContainer>, <pixiGraphics>…
 extend({ Container, Graphics });
 
-const drawDog = (g: Graphics) => {
-  g.clear();
-  g.ellipse(0, 0, 16, 8).fill(0x5a3d26);
-  g.circle(14, 0, 6).fill(0x3b2616);
-  g.rect(-22, -2, 8, 4).fill(0x5a3d26); // tail
-};
+
 
 interface WorldProps {
   count: number;
@@ -33,6 +29,10 @@ function World({ count, fleeRadius, paused, pointer }: WorldProps) {
 
   const setSheepGraphic = (index: number, graphic: Graphics | null) => {
     sheepGfx.current[index] = graphic;
+  };
+
+  const setDogGraphic = (graphic: Graphics | null) => {
+    dogGfx.current = graphic;
   };
 
   useEffect(() => {
@@ -74,7 +74,7 @@ function World({ count, fleeRadius, paused, pointer }: WorldProps) {
       {Array.from({ length: count }, (_, i) => (
         <Sheep key={i} index={i} onGraphic={setSheepGraphic} />
       ))}
-      <pixiGraphics draw={drawDog} ref={dogGfx} />
+      <Dog onGraphic={setDogGraphic} />
     </pixiContainer>
   );
 }
