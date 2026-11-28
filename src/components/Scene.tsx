@@ -1,83 +1,9 @@
 "use client";
 
-import { Application, extend, useApplication, useTick } from "@pixi/react";
-import { Container, Graphics } from "pixi.js";
-import { useEffect, useRef, type RefObject } from "react";
-import { createFlock, stepFlock, type SheepState, type Vec2 } from "@/lib/boids";
-import Sheep from "./Sheep/Sheep";
-import Dog from "./Sheep/Dog";
-
-// Registers Pixi classes for JSX use: <pixiContainer>, <pixiGraphics>…
-extend({ Container, Graphics });
-
-
-
-interface WorldProps {
-  count: number;
-  fleeRadius: number;
-  paused: boolean;
-  pointer: RefObject<Vec2>;
-}
-
-function World({ count, fleeRadius, paused, pointer }: WorldProps) {
-  const { app, isInitialised } = useApplication();
-  // "Fast" state lives in refs: no React re-render on every frame.
-  const flock = useRef<SheepState[]>([]);
-  const sheepGfx = useRef<(Graphics | null)[]>([]);
-  const dogGfx = useRef<Graphics | null>(null);
-  const dog = useRef({ x: 0, y: 0, angle: 0, ready: false });
-
-  const setSheepGraphic = (index: number, graphic: Graphics | null) => {
-    sheepGfx.current[index] = graphic;
-  };
-
-  const setDogGraphic = (graphic: Graphics | null) => {
-    dogGfx.current = graphic;
-  };
-
-  useEffect(() => {
-    if (!isInitialised) return;
-    flock.current = createFlock(count, app.screen);
-  }, [count, app, isInitialised]);
-
-  useTick((ticker) => {
-    if (paused) return;
-    const { width, height } = app.screen;
-    const d = dog.current;
-    if (!d.ready) {
-      d.x = width / 2;
-      d.y = height / 2;
-      d.ready = true;
-    }
-
-    const target = pointer.current;
-    if (target.x >= 0) {
-      const dx = target.x - d.x, dy = target.y - d.y;
-      d.x += dx * 0.1 * ticker.deltaTime;
-      d.y += dy * 0.1 * ticker.deltaTime;
-      if (Math.hypot(dx, dy) > 4) d.angle = Math.atan2(dy, dx);
-    }
-    dogGfx.current?.position.set(d.x, d.y);
-    if (dogGfx.current) dogGfx.current.rotation = d.angle;
-
-    stepFlock(flock.current, d, { fleeRadius }, app.screen, ticker.deltaTime);
-    flock.current.forEach((s, i) => {
-      const g = sheepGfx.current[i];
-      if (!g) return;
-      g.position.set(s.x, s.y);
-      g.rotation = Math.atan2(s.vy, s.vx);
-    });
-  });
-
-  return (
-    <pixiContainer>
-      {Array.from({ length: count }, (_, i) => (
-        <Sheep key={i} index={i} onGraphic={setSheepGraphic} />
-      ))}
-      <Dog onGraphic={setDogGraphic} />
-    </pixiContainer>
-  );
-}
+import { Application } from "@pixi/react";
+import { useRef } from "react";
+import type { Vec2 } from "@/lib/boids";
+import World from "./World";
 
 export interface SceneProps {
   sheepCount: number;
