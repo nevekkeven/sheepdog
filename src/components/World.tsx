@@ -7,8 +7,7 @@ import { createFlock, stepFlock, type SheepState, type Vec2 } from "@/lib/boids"
 import Dog from "./Sheep/Dog";
 import Sheep from "./Sheep/Sheep";
 
-// Registers Pixi classes for JSX use: <pixiContainer>, <pixiGraphics>…
-extend({ Container, Graphics });
+
 
 interface WorldProps {
   count: number;

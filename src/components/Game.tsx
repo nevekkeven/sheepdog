@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 // Pixi needs the browser: load the scene on the client only.
-const Scene = dynamic(() => import("./Scene"), {
+const Scene = dynamic(() => import("./Scene/Scene"), {
   ssr: false,
   loading: () => <p className="scene-loading">The flock is on its way…</p>,
 });

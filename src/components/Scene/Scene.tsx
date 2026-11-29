@@ -1,9 +1,10 @@
 "use client";
 
+import "./pixiSetup";
 import { Application } from "@pixi/react";
 import { useRef } from "react";
 import type { Vec2 } from "@/lib/boids";
-import World from "./World";
+import World from "../World";
 
 export interface SceneProps {
   sheepCount: number;
