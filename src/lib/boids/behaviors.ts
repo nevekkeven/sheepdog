@@ -1,0 +1,128 @@
+import { Bounds, SheepState, Vec2} from "./types";
+
+const MARGIN = 40;
+const NEIGHBOR_RADIUS = 90;
+const SEPARATION_RADIUS = 28;
+
+export function calculateSheepAcceleration(
+  sheep: SheepState,
+  flock: SheepState[],
+  dog: Vec2,
+  fleeRadius: number,
+  bounds: Bounds,
+  rand: () => number,
+): Vec2 {
+  const acceleration = { x: 0, y: 0 };
+
+  addSeparation(acceleration, sheep, flock);
+  addCohesion(acceleration, sheep, flock);
+  addDogAvoidance(acceleration, sheep, dog, fleeRadius);
+  addRandomWandering(acceleration, rand);
+  addMeadowBoundarySteering(acceleration, sheep, bounds);
+
+  return acceleration;
+}
+
+function addSeparation(
+  acceleration: Vec2,
+  sheep: SheepState,
+  flock: SheepState[],
+): void {
+  const SPEED = 0.08;
+
+  let separationX = 0;
+  let separationY = 0;
+
+  for (const other of flock) {
+    if (other === sheep) continue;
+
+    const dx = other.x - sheep.x;
+    const dy = other.y - sheep.y;
+    const distanceSquared = dx * dx + dy * dy;
+
+    if (
+      distanceSquared === 0 ||
+      distanceSquared >= SEPARATION_RADIUS ** 2
+    ) continue;
+
+    const distance = Math.sqrt(distanceSquared);
+    const push = 1 - distance / SEPARATION_RADIUS;
+
+    separationX -= (dx / distance) * push;
+    separationY -= (dy / distance) * push;
+  }
+
+  acceleration.x += separationX * SPEED;
+  acceleration.y += separationY * SPEED;
+}
+
+function addCohesion(
+  acceleration: Vec2,
+  sheep: SheepState,
+  flock: SheepState[],
+): void {
+  const SPEED = 0.0006;
+
+  let centerX = 0;
+  let centerY = 0;
+  let neighborCount = 0;
+
+  for (const other of flock) {
+    if (other === sheep) continue;
+
+    const dx = other.x - sheep.x;
+    const dy = other.y - sheep.y;
+
+    if (dx * dx + dy * dy > NEIGHBOR_RADIUS ** 2) continue;
+
+    centerX += other.x;
+    centerY += other.y;
+    neighborCount++;
+  }
+
+  if (neighborCount === 0) return;
+
+  acceleration.x += (centerX / neighborCount - sheep.x) * SPEED;
+  acceleration.y += (centerY / neighborCount - sheep.y) * SPEED;
+}
+
+function addDogAvoidance(
+  acceleration: Vec2,
+  sheep: SheepState,
+  dog: Vec2,
+  fleeRadius: number,
+): void {
+  const SPEED = 0.35;
+
+  const dx = sheep.x - dog.x;
+  const dy = sheep.y - dog.y;
+  const distance = Math.hypot(dx, dy);
+
+  if (distance === 0 || distance >= fleeRadius) return;
+
+  const intensity = (1 - distance / fleeRadius) * SPEED;
+
+  acceleration.x += (dx / distance) * intensity;
+  acceleration.y += (dy / distance) * intensity;
+}
+
+function addRandomWandering(
+  acceleration: Vec2,
+  rand: () => number,
+): void {
+  const SPEED = 0.002;
+  acceleration.x += (rand() - 0.5) * SPEED;
+  acceleration.y += (rand() - 0.5) * SPEED;
+}
+
+function addMeadowBoundarySteering(
+  acceleration: Vec2,
+  sheep: SheepState,
+  { width, height }: Bounds,
+): void {
+  const SPEED = 0.05;
+  if (sheep.x < MARGIN) acceleration.x += SPEED;
+  if (sheep.x > width - MARGIN) acceleration.x -= SPEED;
+  if (sheep.y < MARGIN) acceleration.y += SPEED;
+  if (sheep.y > height - MARGIN) acceleration.y -= SPEED;
+}

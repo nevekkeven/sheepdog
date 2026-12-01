@@ -1,13 +1,11 @@
 "use client";
 
-import { extend, useApplication, useTick } from "@pixi/react";
-import { Container, Graphics } from "pixi.js";
+import { useApplication, useTick } from "@pixi/react";
+import { Graphics } from "pixi.js";
 import { useEffect, useRef, type RefObject } from "react";
-import { createFlock, stepFlock, type SheepState, type Vec2 } from "@/lib/boids";
-import Dog from "./Sheep/Dog";
-import Sheep from "./Sheep/Sheep";
-
-
+import { SheepState, Vec2 } from "@/lib/boids/types";
+import { createFlock, stepFlock } from "@/lib/boids/boids";
+import { Dog, Sheep } from "./Animals";
 
 interface WorldProps {
   count: number;
@@ -16,21 +14,32 @@ interface WorldProps {
   pointer: RefObject<Vec2>;
 }
 
+interface DogState extends Vec2 {
+  angle: number;
+  ready: boolean;
+}
+
+function setToCenter(dog: DogState, width: number, height: number) {
+  dog.x = width / 2;
+  dog.y = height / 2;
+}
+
+function moveTowardsPointer(dog: DogState, target: Vec2, deltaTime: number) {
+  if (target.x < 0) return;
+  const dx = target.x - dog.x, dy = target.y - dog.y;
+  dog.x += dx * 0.1 * deltaTime;
+  dog.y += dy * 0.1 * deltaTime;
+  if (Math.hypot(dx, dy) > 4) dog.angle = Math.atan2(dy, dx);
+}
+
+
+
 export default function World({ count, fleeRadius, paused, pointer }: WorldProps) {
   const { app, isInitialised } = useApplication();
-  // "Fast" state lives in refs: no React re-render on every frame.
   const flock = useRef<SheepState[]>([]);
   const sheepGfx = useRef<(Graphics | null)[]>([]);
   const dogGfx = useRef<Graphics | null>(null);
-  const dog = useRef({ x: 0, y: 0, angle: 0, ready: false });
-
-  const setSheepGraphic = (index: number, graphic: Graphics | null) => {
-    sheepGfx.current[index] = graphic;
-  };
-
-  const setDogGraphic = (graphic: Graphics | null) => {
-    dogGfx.current = graphic;
-  };
+  const dog = useRef<DogState>({ x: 0, y: 0, angle: 0, ready: false });
 
   useEffect(() => {
     if (!isInitialised) return;
@@ -42,20 +51,15 @@ export default function World({ count, fleeRadius, paused, pointer }: WorldProps
     const { width, height } = app.screen;
     const d = dog.current;
     if (!d.ready) {
-      d.x = width / 2;
-      d.y = height / 2;
+      setToCenter(d, width, height);
       d.ready = true;
     }
 
-    const target = pointer.current;
-    if (target.x >= 0) {
-      const dx = target.x - d.x, dy = target.y - d.y;
-      d.x += dx * 0.1 * ticker.deltaTime;
-      d.y += dy * 0.1 * ticker.deltaTime;
-      if (Math.hypot(dx, dy) > 4) d.angle = Math.atan2(dy, dx);
+    moveTowardsPointer(d, pointer.current, ticker.deltaTime);
+    if (dogGfx.current) {
+      dogGfx.current.position.set(d.x, d.y);
+      dogGfx.current.rotation = d.angle;
     }
-    dogGfx.current?.position.set(d.x, d.y);
-    if (dogGfx.current) dogGfx.current.rotation = d.angle;
 
     stepFlock(flock.current, d, { fleeRadius }, app.screen, ticker.deltaTime);
     flock.current.forEach((s, i) => {
@@ -69,9 +73,13 @@ export default function World({ count, fleeRadius, paused, pointer }: WorldProps
   return (
     <pixiContainer>
       {Array.from({ length: count }, (_, i) => (
-        <Sheep key={i} index={i} onGraphic={setSheepGraphic} />
+        <Sheep key={i} index={i} onGraphic={(index: number, graphic: Graphics | null) => {
+          sheepGfx.current[index] = graphic;
+        }} />
       ))}
-      <Dog onGraphic={setDogGraphic} />
+      <Dog onGraphic={(graphic: Graphics | null) => {
+        dogGfx.current = graphic;
+      }} />
     </pixiContainer>
   );
 }

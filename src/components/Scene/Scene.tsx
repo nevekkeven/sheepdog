@@ -3,7 +3,7 @@
 import "./pixiSetup";
 import { Application } from "@pixi/react";
 import { useRef } from "react";
-import type { Vec2 } from "@/lib/boids";
+import { Vec2 } from "@/lib/boids/types";
 import World from "../World";
 
 export interface SceneProps {

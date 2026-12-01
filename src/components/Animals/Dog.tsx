@@ -6,7 +6,7 @@ const drawDog = (g: Graphics) => {
     g.rect(-22, -2, 8, 4).fill(0x5a3d26); // tail
 };
 
-export default function Dog({ onGraphic }: {
+export function Dog({ onGraphic }: {
     onGraphic: (graphic: Graphics | null) => void;
 }) {
     return (
