@@ -36,8 +36,8 @@ function addSeparation(
   for (const other of flock) {
     if (other === sheep) continue;
 
-    const dx = other.x - sheep.x;
-    const dy = other.y - sheep.y;
+    const dx = other.coord.x - sheep.coord.x;
+    const dy = other.coord.y - sheep.coord.y;
     const distanceSquared = dx * dx + dy * dy;
 
     if (
@@ -70,20 +70,20 @@ function addCohesion(
   for (const other of flock) {
     if (other === sheep) continue;
 
-    const dx = other.x - sheep.x;
-    const dy = other.y - sheep.y;
+    const dx = other.coord.x - sheep.coord.x;
+    const dy = other.coord.y - sheep.coord.y;
 
     if (dx * dx + dy * dy > NEIGHBOR_RADIUS ** 2) continue;
 
-    centerX += other.x;
-    centerY += other.y;
+    centerX += other.coord.x;
+    centerY += other.coord.y;
     neighborCount++;
   }
 
   if (neighborCount === 0) return;
 
-  acceleration.x += (centerX / neighborCount - sheep.x) * SPEED;
-  acceleration.y += (centerY / neighborCount - sheep.y) * SPEED;
+  acceleration.x += (centerX / neighborCount - sheep.coord.x) * SPEED;
+  acceleration.y += (centerY / neighborCount - sheep.coord.y) * SPEED;
 }
 
 function addDogAvoidance(
@@ -94,8 +94,8 @@ function addDogAvoidance(
 ): void {
   const SPEED = 0.35;
 
-  const dx = sheep.x - dog.x;
-  const dy = sheep.y - dog.y;
+  const dx = sheep.coord.x - dog.x;
+  const dy = sheep.coord.y - dog.y;
   const distance = Math.hypot(dx, dy);
 
   if (distance === 0 || distance >= fleeRadius) return;
@@ -121,8 +121,8 @@ function addMeadowBoundarySteering(
   { width, height }: Bounds,
 ): void {
   const SPEED = 0.05;
-  if (sheep.x < MARGIN) acceleration.x += SPEED;
-  if (sheep.x > width - MARGIN) acceleration.x -= SPEED;
-  if (sheep.y < MARGIN) acceleration.y += SPEED;
-  if (sheep.y > height - MARGIN) acceleration.y -= SPEED;
+  if (sheep.coord.x < MARGIN) acceleration.x += SPEED;
+  if (sheep.coord.x > width - MARGIN) acceleration.x -= SPEED;
+  if (sheep.coord.y < MARGIN) acceleration.y += SPEED;
+  if (sheep.coord.y > height - MARGIN) acceleration.y -= SPEED;
 }

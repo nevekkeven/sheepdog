@@ -8,22 +8,22 @@ export function updateSheepVelocity(
   dt: number,
 ): void {
   const SPEED_DAMPING = 0.98;
-  sheep.vx = (sheep.vx + acceleration.x * dt) * SPEED_DAMPING;
-  sheep.vy = (sheep.vy + acceleration.y * dt) * SPEED_DAMPING;
+  sheep.velocity.x = (sheep.velocity.x + acceleration.x * dt) * SPEED_DAMPING;
+  sheep.velocity.y = (sheep.velocity.y + acceleration.y * dt) * SPEED_DAMPING;
 
   limitSheepSpeed(sheep);
 }
 
 function limitSheepSpeed(sheep: SheepState): void {
-  const speed = Math.hypot(sheep.vx, sheep.vy);
+  const speed = Math.hypot(sheep.velocity.x, sheep.velocity.y );
 
   if (speed <= MAX_SPEED) return;
 
-  sheep.vx = (sheep.vx / speed) * MAX_SPEED;
-  sheep.vy = (sheep.vy / speed) * MAX_SPEED;
+  sheep.velocity.x = (sheep.velocity.x / speed) * MAX_SPEED;
+  sheep.velocity.y = (sheep.velocity.y / speed) * MAX_SPEED;
 }
 
 export function moveSheep(sheep: SheepState, dt: number): void {
-  sheep.x += sheep.vx * dt;
-  sheep.y += sheep.vy * dt;
+  sheep.coord.x += sheep.velocity.x * dt;
+  sheep.coord.y += sheep.velocity.y * dt;
 }

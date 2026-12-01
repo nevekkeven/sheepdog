@@ -1,2 +1,2 @@
-export { Sheep } from "./Sheep";
+export { Sheep } from "./Sheep/Sheep";
 export { Dog } from "./Dog/Dog";

@@ -9,10 +9,8 @@ export interface Bounds {
 }
 
 export interface SheepState {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
+  coord: Vec2;
+  velocity: Vec2;
 }
 
 export interface FlockParams {

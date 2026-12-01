@@ -1,12 +1,11 @@
 "use client";
 
 import { useApplication, useTick } from "@pixi/react";
-import { Graphics } from "pixi.js";
-import { useEffect, useRef, useState, type RefObject } from "react";
-import { SheepState, Vec2 } from "@/lib/boids/types";
-import { createFlock, stepFlock } from "@/lib/boids/boids";
-import { Sheep } from "./Animals";
+import { useEffect, useMemo, useState, type RefObject } from "react";
+import { Vec2 } from "@/lib/boids/types";
+import { scatterFlock, stepFlock } from "@/lib/boids/boids";
 import { DogModel, Dog } from "@/components/Animals/Dog";
+import { SheepModel, Sheep } from "@/components/Animals/Sheep";
 
 interface WorldProps {
   count: number;
@@ -17,35 +16,33 @@ interface WorldProps {
 
 export default function World({ count, fleeRadius, paused, pointer }: WorldProps) {
   const { app, isInitialised } = useApplication();
-  const flock = useRef<SheepState[]>([]);
-  const sheepGfx = useRef<(Graphics | null)[]>([]);
+  const sheeps = useMemo(
+    () => Array.from({ length: count }, () => new SheepModel()),
+    [count],
+  );
   const [dog] = useState(() => new DogModel());
 
   useEffect(() => {
     if (!isInitialised) return;
-    flock.current = createFlock(count, app.screen);
-  }, [count, app, isInitialised]);
+    scatterFlock(sheeps, app.screen);
+  }, [sheeps, app, isInitialised]);
 
   useTick((ticker) => {
     if (paused) return;
 
     dog.moveToward(pointer.current, ticker.deltaTime);
     dog.render();
-    stepFlock(flock.current, { x: dog.coord.x, y: dog.coord.y }, { fleeRadius }, app.screen, ticker.deltaTime);
-    flock.current.forEach((s, i) => {
-      const g = sheepGfx.current[i];
-      if (!g) return;
-      g.position.set(s.x, s.y);
-      g.rotation = Math.atan2(s.vy, s.vx);
+    stepFlock(sheeps, { x: dog.coord.x, y: dog.coord.y }, { fleeRadius }, app.screen, ticker.deltaTime);
+    sheeps.forEach((s) => {
+      s.angle = Math.atan2(s.velocity.y, s.velocity.x);
+      s.render();
     });
   });
 
   return (
     <pixiContainer>
-      {Array.from({ length: count }, (_, i) => (
-        <Sheep key={i} index={i} onGraphic={(index: number, graphic: Graphics | null) => {
-          sheepGfx.current[index] = graphic;
-        }} />
+      {sheeps.map((model, i) => (
+        <Sheep key={i} model={model} />
       ))}
       <Dog model={dog} />
     </pixiContainer>
