@@ -1,15 +1,25 @@
+import { RefObject } from "react";
 import type { Vec2 } from "../../../lib/boids/types";
 import { AnimalModel } from "../animal-model";
 
 export class DogModel extends AnimalModel {
 
-  setToCenter(width: number, height: number) {
+  constructor(private pointer: RefObject<Vec2>) {
+    super();
+  }
+
+  applyTick(deltaTime: number) {
+    this.moveToward(this.pointer.current, deltaTime);
+    this.render();
+  }
+
+  private setToCenter(width: number, height: number) {
     this.coord.x = width / 2;
     this.coord.y = height / 2;
     this.render();
   }
 
-  moveToward(target: Vec2, deltaTime: number) {
+  private moveToward(target: Vec2, deltaTime: number) {
     if (target.x < 0) return;
 
     const dx = target.x - this.coord.x;

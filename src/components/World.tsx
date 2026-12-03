@@ -20,7 +20,7 @@ export default function World({ count, fleeRadius, paused, pointer }: WorldProps
     () => Array.from({ length: count }, () => new SheepModel()),
     [count],
   );
-  const [dog] = useState(() => new DogModel());
+  const [dog] = useState(() => new DogModel(pointer));
 
   useEffect(() => {
     if (!isInitialised) return;
@@ -29,9 +29,7 @@ export default function World({ count, fleeRadius, paused, pointer }: WorldProps
 
   useTick((ticker) => {
     if (paused) return;
-
-    dog.moveToward(pointer.current, ticker.deltaTime);
-    dog.render();
+    dog.applyTick(ticker.deltaTime);
     stepFlock(sheeps, { x: dog.coord.x, y: dog.coord.y }, { fleeRadius }, app.screen, ticker.deltaTime);
     sheeps.forEach((s) => {
       s.angle = Math.atan2(s.velocity.y, s.velocity.x);
@@ -44,7 +42,7 @@ export default function World({ count, fleeRadius, paused, pointer }: WorldProps
       {sheeps.map((model, i) => (
         <Sheep key={i} model={model} />
       ))}
-      <Dog model={dog} />
+      <Dog model={dog} pointer={pointer} />
     </pixiContainer>
   );
 }
