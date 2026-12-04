@@ -3,7 +3,7 @@
 import { useApplication, useTick } from "@pixi/react";
 import { useEffect, useMemo, useState, type RefObject } from "react";
 import { Vec2 } from "@/lib/boids/types";
-import { scatterFlock, stepFlock } from "@/lib/boids/boids";
+import { scatterFlock } from "@/lib/boids/boids";
 import { DogModel, Dog } from "@/components/Animals/Dog";
 import { SheepModel, Sheep } from "@/components/Animals/Sheep";
 
@@ -16,11 +16,16 @@ interface WorldProps {
 
 export default function World({ count, fleeRadius, paused, pointer }: WorldProps) {
   const { app, isInitialised } = useApplication();
-  const sheeps = useMemo(
-    () => Array.from({ length: count }, () => new SheepModel()),
-    [count],
-  );
   const [dog] = useState(() => new DogModel(pointer));
+  const sheeps = useMemo(() => {
+    if (!isInitialised) return [];
+
+    const flock: SheepModel[] = [];
+    for (let i = 0; i < count; i++) {
+      flock.push(new SheepModel(flock, dog, fleeRadius, app.screen));
+    }
+    return flock;
+  }, [app, count, dog, fleeRadius, isInitialised]);
 
   useEffect(() => {
     if (!isInitialised) return;
@@ -30,10 +35,10 @@ export default function World({ count, fleeRadius, paused, pointer }: WorldProps
   useTick((ticker) => {
     if (paused) return;
     dog.applyTick(ticker.deltaTime);
-    stepFlock(sheeps, { x: dog.coord.x, y: dog.coord.y }, { fleeRadius }, app.screen, ticker.deltaTime);
+    //stepFlock(sheeps, { x: dog.coord.x, y: dog.coord.y }, { fleeRadius }, app.screen, ticker.deltaTime);
     sheeps.forEach((s) => {
-      s.angle = Math.atan2(s.velocity.y, s.velocity.x);
-      s.render();
+      s.applyTick(ticker.deltaTime);
+
     });
   });
 
