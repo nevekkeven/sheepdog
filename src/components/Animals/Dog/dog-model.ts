@@ -14,19 +14,19 @@ export class DogModel extends AnimalModel {
   }
 
   private setToCenter(width: number, height: number) {
-    this.coord.x = width / 2;
-    this.coord.y = height / 2;
+    this.motion.coord.x = width / 2;
+    this.motion.coord.y = height / 2;
     this.render();
   }
 
   private moveToward(target: Vec2, deltaTime: number) {
     if (target.x < 0) return;
 
-    const dx = target.x - this.coord.x;
-    const dy = target.y - this.coord.y;
+    const dx = target.x - this.motion.coord.x;
+    const dy = target.y - this.motion.coord.y;
 
-    this.coord.x += dx * 0.1 * deltaTime;
-    this.coord.y += dy * 0.1 * deltaTime;
+    this.motion.coord.x += dx * 0.1 * deltaTime;
+    this.motion.coord.y += dy * 0.1 * deltaTime;
 
     if (Math.hypot(dx, dy) > 4) {
       this.angle = Math.atan2(dy, dx);

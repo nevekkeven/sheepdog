@@ -1,9 +1,12 @@
-import { Vec2 } from "@/lib/boids/types";
+import { MotionState, Vec2 } from "@/lib/boids/types";
 import { Graphics } from "pixi.js";
 
 export class AnimalModel {
     private graphic: Graphics | null = null;
-    coord: Vec2 = { x: 0, y: 0 };
+    motion: MotionState = {
+        coord: { x: 0, y: 0 },
+        velocity: { x: 0, y: 0 }
+    };
     angle = 0;
     
     attach = (graphic: Graphics | null) => {
@@ -13,7 +16,7 @@ export class AnimalModel {
     render() {
         if (!this.graphic) return;
 
-        this.graphic.position.set(this.coord.x, this.coord.y);
+        this.graphic.position.set(this.motion.coord.x, this.motion.coord.y);
         this.graphic.rotation = this.angle;
     }
 }

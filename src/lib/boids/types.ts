@@ -8,7 +8,7 @@ export interface Bounds {
   height: number;
 }
 
-export interface SheepState {
+export interface MotionState {
   coord: Vec2;
   velocity: Vec2;
 }

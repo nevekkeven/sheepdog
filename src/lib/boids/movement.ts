@@ -1,12 +1,13 @@
-import { SheepState, Vec2 } from "./types";
+import { MotionState, Vec2 } from "./types";
 
 const MAX_SPEED = 2.6;
 const SPEED_DAMPING = 0.98;
 
-export function getSheepVelocity(
-  sheep: SheepState,
+export function addAcceleration(
+  sheep: MotionState,
   acceleration: Vec2
 ): Vec2 {
+  
   const v = {
     x: (sheep.velocity.x + acceleration.x) * SPEED_DAMPING,
     y: (sheep.velocity.y + acceleration.y) * SPEED_DAMPING

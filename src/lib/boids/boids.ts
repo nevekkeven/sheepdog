@@ -1,15 +1,13 @@
-import { calculateSheepAcceleration } from "./behaviors";
-import { Bounds, FlockParams, SheepState, Vec2 } from "./types";
+import { calculateAcceleration } from "./behaviors";
+import { addAcceleration } from "./movement";
+import { Bounds, MotionState, Vec2 } from "./types";
 
-export function scatterFlock(
-  flock: SheepState[],
-  { width, height }: Bounds,
-  rand: () => number = Math.random,
-): void {
-  for (const s of flock) {
-    s.coord.x = width * (0.3 + 0.4 * rand());
-    s.coord.y = height * (0.3 + 0.4 * rand());
-    s.velocity.x = rand() - 0.5;
-    s.velocity.y = rand() - 0.5;
-  }
+export function getVelocity(
+    sheep: MotionState,
+    flock: MotionState[],
+    dog: Vec2,
+    fleeRadius: number,
+    bounds: Bounds) : Vec2 {
+    const acceleration = calculateAcceleration(sheep, flock, dog, fleeRadius, bounds, Math.random);
+    return addAcceleration(sheep, acceleration);
 }

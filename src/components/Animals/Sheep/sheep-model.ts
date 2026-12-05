@@ -1,31 +1,36 @@
-import { Bounds, SheepState, Vec2 } from "@/lib/boids/types";
+import { Bounds, MotionState, Vec2 } from "@/lib/boids/types";
 import { AnimalModel } from "../animal-model";
-import { calculateSheepAcceleration } from "@/lib/boids/behaviors";
 import { DogModel } from "../Dog";
-import { getSheepVelocity } from "@/lib/boids/movement";
+import { getVelocity } from "@/lib/boids/boids";
 
-export class SheepModel extends AnimalModel implements SheepState {
-  velocity: Vec2 = { x: 0, y: 0 };
+export class SheepModel extends AnimalModel {
 
   constructor(private flock: SheepModel[], private dog: DogModel, private fleeRadius: number, private bounds: Bounds) {
     super();
+    this.initRandom();
   }
 
   applyTick(dt: number) {
     this.updateVelocity();
-    this.moveSheep(dt);
+    this.updateCoord(dt);
     this.render();
   }
 
-  private updateVelocity() {
-    const acceleration = calculateSheepAcceleration(this, this.flock, this.dog.coord, this.fleeRadius, this.bounds, Math.random);
-    this.velocity = getSheepVelocity(this, acceleration);
+  private initRandom() {
+    this.motion.coord.x = this.bounds.width * (0.3 + 0.4 * Math.random());
+    this.motion.coord.y = this.bounds.height * (0.3 + 0.4 * Math.random());
+    this.motion.velocity.x = Math.random() - 0.5;
+    this.motion.velocity.y = Math.random() - 0.5;
   }
 
-  private moveSheep(dt: number): void {
-    this.coord.x += this.velocity.x * dt;
-    this.coord.y += this.velocity.y * dt;
-    this.angle = Math.atan2(this.velocity.y, this.velocity.x);
+  private updateVelocity() {
+    this.motion.velocity = getVelocity(this.motion, this.flock.map(x => x.motion), this.dog.motion.coord, this.fleeRadius, this.bounds);
+  }
+
+  private updateCoord(dt: number): void {
+    this.motion.coord.x += this.motion.velocity.x * dt;
+    this.motion.coord.y += this.motion.velocity.y * dt;
+    this.angle = Math.atan2(this.motion.velocity.y, this.motion.velocity.x);
   }
 
 }

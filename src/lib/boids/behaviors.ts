@@ -1,12 +1,12 @@
-import { Bounds, SheepState, Vec2} from "./types";
+import { Bounds, MotionState, Vec2} from "./types";
 
 const MARGIN = 40;
 const NEIGHBOR_RADIUS = 90;
 const SEPARATION_RADIUS = 28;
 
-export function calculateSheepAcceleration(
-  sheep: SheepState,
-  flock: SheepState[],
+export function calculateAcceleration(
+  sheep: MotionState,
+  flock: MotionState[],
   dog: Vec2,
   fleeRadius: number,
   bounds: Bounds,
@@ -25,8 +25,8 @@ export function calculateSheepAcceleration(
 
 function addSeparation(
   acceleration: Vec2,
-  sheep: SheepState,
-  flock: SheepState[],
+  sheep: MotionState,
+  flock: MotionState[],
 ): void {
   const SPEED = 0.08;
 
@@ -58,8 +58,8 @@ function addSeparation(
 
 function addCohesion(
   acceleration: Vec2,
-  sheep: SheepState,
-  flock: SheepState[],
+  sheep: MotionState,
+  flock: MotionState[],
 ): void {
   const SPEED = 0.0006;
 
@@ -88,7 +88,7 @@ function addCohesion(
 
 function addDogAvoidance(
   acceleration: Vec2,
-  sheep: SheepState,
+  sheep: MotionState,
   dog: Vec2,
   fleeRadius: number,
 ): void {
@@ -117,7 +117,7 @@ function addRandomWandering(
 
 function addMeadowBoundarySteering(
   acceleration: Vec2,
-  sheep: SheepState,
+  sheep: MotionState,
   { width, height }: Bounds,
 ): void {
   const SPEED = 0.05;

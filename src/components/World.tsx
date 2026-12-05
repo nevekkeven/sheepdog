@@ -3,7 +3,6 @@
 import { useApplication, useTick } from "@pixi/react";
 import { useEffect, useMemo, useState, type RefObject } from "react";
 import { Vec2 } from "@/lib/boids/types";
-import { scatterFlock } from "@/lib/boids/boids";
 import { DogModel, Dog } from "@/components/Animals/Dog";
 import { SheepModel, Sheep } from "@/components/Animals/Sheep";
 
@@ -29,16 +28,13 @@ export default function World({ count, fleeRadius, paused, pointer }: WorldProps
 
   useEffect(() => {
     if (!isInitialised) return;
-    scatterFlock(sheeps, app.screen);
   }, [sheeps, app, isInitialised]);
 
   useTick((ticker) => {
     if (paused) return;
     dog.applyTick(ticker.deltaTime);
-    //stepFlock(sheeps, { x: dog.coord.x, y: dog.coord.y }, { fleeRadius }, app.screen, ticker.deltaTime);
     sheeps.forEach((s) => {
       s.applyTick(ticker.deltaTime);
-
     });
   });
 
@@ -47,7 +43,7 @@ export default function World({ count, fleeRadius, paused, pointer }: WorldProps
       {sheeps.map((model, i) => (
         <Sheep key={i} model={model} />
       ))}
-      <Dog model={dog} pointer={pointer} />
+      <Dog model={dog} />
     </pixiContainer>
   );
 }
